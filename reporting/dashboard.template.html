@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Playwright Test Report</title>
+<style>
+  :root {
+    --green: #43a047;
+    --red: #e53935;
+    --orange: #fb8c00;
+    --blue: #1e88e5;
+    --ink: #1f2d3d;
+    --muted: #6b7a8d;
+    --line: #e3e8ef;
+    --bg: #eef4fb;
+    --panel: #f4f1fb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 18px 16px 60px; }
+  header.hero {
+    background: linear-gradient(100deg, #1366c4 0%, #2b9be6 100%);
+    border-radius: 14px;
+    padding: 22px 28px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 6px 18px rgba(20, 80, 160, .18);
+  }
+  header.hero h1 { margin: 0; font-size: 28px; letter-spacing: .2px; }
+  header.hero .sub { margin-top: 4px; font-size: 13px; opacity: .9; }
+  .proj {
+    background: #fff; color: var(--ink); border: 1px solid #cfe0f5;
+    border-radius: 9px; padding: 9px 12px; font-size: 13px; min-width: 170px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+  }
+  nav.tabs {
+    display: flex; background: #fff; border-radius: 12px; margin-top: 14px; overflow: hidden;
+    box-shadow: 0 2px 10px rgba(20,80,160,.08);
+  }
+  nav.tabs button {
+    flex: 1; border: 0; background: transparent; padding: 16px; font-size: 15px; cursor: pointer;
+    color: #45576b; border-bottom: 3px solid transparent; font-weight: 600;
+  }
+  nav.tabs button.active { color: #143f7c; border-bottom-color: #2b6fd6; background: #fbfdff; }
+  section.tab { display: none; margin-top: 16px; }
+  section.tab.active { display: block; }
+
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(20,80,160,.07); }
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .chart-card { padding: 18px; }
+  .chart-card h3 { text-align: center; margin: 4px 0 12px; }
+  .donut-wrap { display: flex; flex-direction: column; align-items: center; }
+  .legend { display: flex; gap: 16px; margin-top: 14px; font-size: 12px; color: var(--muted); flex-wrap: wrap; justify-content: center; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; }
+  .stat { background: #f5f7fb; border-radius: 11px; padding: 14px 16px; border: 1px solid #eef1f6; }
+  .stat .k { font-size: 11px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; display:flex; justify-content:space-between; align-items:center;}
+  .stat .v { font-size: 30px; font-weight: 700; margin-top: 6px; }
+  .stat.small .v { font-size: 17px; font-weight: 600; }
+  .stat.clickable { cursor: pointer; }
+  .stat.clickable.active { outline: 2px solid #2b6fd6; background: #eef5ff; }
+  .v.green { color: var(--green); } .v.red { color: var(--red); }
+  .v.orange { color: var(--orange); } .v.blue { color: var(--blue); }
+
+  .tags-wrap { margin-top: 22px; }
+  .tags-wrap h2 { font-size: 19px; margin: 0 0 12px; }
+  table.tags { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 12px; overflow: hidden; }
+  table.tags thead th { background: #1f3b66; color: #fff; text-align: left; padding: 12px 16px; font-size: 12px; letter-spacing: .05em; }
+  table.tags tbody td { padding: 11px 16px; font-size: 14px; border-top: 1px solid #e7e2f3; }
+  table.tags tbody tr:nth-child(even) { background: #efeaf8; }
+  td.t-pass { color: var(--green); font-weight: 600; } td.t-fail { color: var(--red); font-weight: 600; }
+  td.t-skip { color: var(--orange); font-weight: 600; } td.t-flaky { color: #7e57c2; font-weight: 600; }
+  td.t-total { font-weight: 700; }
+
+  .filters { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .filters button {
+    border: 0; border-radius: 9px; padding: 9px 14px; font-size: 13px; cursor: pointer;
+    background: #fff; color: #45576b; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .filters button.active { background: #2b6fd6; color: #fff; }
+  .filters input { flex: 1; min-width: 220px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 9px; font-size: 13px; }
+
+  .tc-layout { display: grid; grid-template-columns: 420px 1fr; gap: 16px; align-items: start; }
+  .tc-list { display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow: auto; padding-right: 4px; }
+  .tc-item { padding: 16px; cursor: pointer; border: 1px solid transparent; }
+  .tc-item:hover { border-color: #cfe0f5; }
+  .tc-item.active { border-color: #2b6fd6; }
+  .tc-item .title { font-weight: 600; margin-bottom: 8px; }
+  .tc-meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+  .badge.passed { background: #e7f5e9; color: var(--green); }
+  .badge.failed { background: #fdeaea; color: var(--red); }
+  .badge.skipped { background: #fff1e0; color: var(--orange); }
+  .badge.flaky { background: #efe7fb; color: #7e57c2; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .clock { color: var(--muted); font-size: 12px; }
+  .tc-detail { padding: 22px; min-height: 320px; position: relative; }
+  .tc-detail h2 { margin: 0 0 4px; font-size: 20px; }
+  .tc-detail .file { font-size: 12px; color: var(--muted); margin: 8px 0 16px; }
+  .tc-detail hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+  .err-box { background: #fdf3f3; border: 1px solid #f6d4d4; border-radius: 10px; padding: 16px; }
+  .err-box .etitle { color: var(--red); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .err-box .emsg { color: #b23b3b; font-weight: 600; margin: 10px 0 12px; }
+  pre.code { background: #fff; border: 1px solid #f0dada; border-radius: 8px; padding: 12px 14px; overflow: auto;
+    font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; line-height: 1.55; margin: 0; white-space: pre; }
+  .attach { margin-top: 16px; }
+  .attach .lbl { font-weight: 600; margin-bottom: 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; background: #2b6fd6; color: #fff; border-radius: 8px; padding: 7px 12px; font-size: 12px; margin-right: 8px; margin-bottom: 6px; text-decoration: none; cursor: pointer; }
+  .pill:hover { background: #1f5bb5; }
+  .pill.disabled { background: #9fb2cc; cursor: not-allowed; }
+  .close { position: absolute; top: 16px; right: 16px; width: 30px; height: 30px; border-radius: 50%; background: var(--red); color: #fff; border: 0; cursor: pointer; font-size: 15px; }
+  .empty { color: var(--muted); padding: 40px; text-align: center; }
+
+  .err-group { padding: 20px 22px; margin-bottom: 16px; border-left: 5px solid var(--red); }
+  .err-group .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .err-group .head .msg { font-family: "SFMono-Regular", Consolas, monospace; color: #c0392b; font-size: 13px; }
+  .count-badge { background: var(--red); color: #fff; border-radius: 14px; padding: 5px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .affected { margin-top: 14px; }
+  .affected .lbl { font-weight: 700; margin-bottom: 8px; }
+  .affected ul { list-style: none; margin: 0; padding: 0; }
+  .affected li { padding: 5px 0; color: #2b6fd6; font-size: 14px; }
+  @media (max-width: 860px) {
+    .summary-grid, .tc-layout, .stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>🕷️ Playwright Test Report</h1>
+      <div class="sub">Interactive Test Results Dashboard</div>
+    </div>
+    <select class="proj" id="projectSelect"></select>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="summary" class="active">📊 Summary</button>
+    <button data-tab="testcases">✏️ Test Cases</button>
+    <button data-tab="errors">⚠️ Errors</button>
+  </nav>
+
+  <section class="tab active" id="tab-summary">
+    <div class="summary-grid">
+      <div class="card chart-card">
+        <h3>Test Results Distribution</h3>
+        <div class="donut-wrap" id="donutWrap"></div>
+      </div>
+      <div class="stats" id="statCards"></div>
+    </div>
+    <div class="tags-wrap">
+      <h2>Test Results by Tags</h2>
+      <table class="tags">
+        <thead><tr><th>TAG</th><th>PASSED</th><th>FAILED</th><th>SKIPPED</th><th>FLAKY</th><th>TOTAL</th></tr></thead>
+        <tbody id="tagRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-testcases">
+    <div class="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="passed">✅ Passed</button>
+      <button data-f="failed">❌ Failed</button>
+      <button data-f="skipped">⏭️ Skipped</button>
+      <button data-f="flaky">⚠️ Flaky</button>
+      <input id="search" placeholder="🔍 Search tests..." />
+    </div>
+    <div class="tc-layout">
+      <div class="tc-list" id="tcList"></div>
+      <div class="card tc-detail" id="tcDetail"><div class="empty">Select a test to see details.</div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-errors">
+    <div id="errorGroups"></div>
+  </section>
+</div>
+
+<script>window.REPORT_DATA = /*__DATA__*/ null;</script>
+<script>
+(function () {
+  const DATA = window.REPORT_DATA || { meta: {}, projects: [], tests: [] };
+  const COLORS = { passed: '#43a047', failed: '#e53935', skipped: '#fb8c00', flaky: '#7e57c2' };
+
+  let project = 'all';
+  let statusFilter = 'all';
+  let search = '';
+  let selectedId = null;
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function fmtDur(ms) {
+    if (ms == null) return '—';
+    if (ms < 60000) return (ms / 1000).toFixed(2) + 's';
+    const m = Math.floor(ms / 60000), s = Math.round((ms % 60000) / 1000);
+    return m + 'm ' + s + 's';
+  }
+  function fmtTime(t) { return t ? new Date(t).toLocaleString() : '—'; }
+  function attachIcon(a) {
+    const ct = (a.contentType || '').toLowerCase();
+    const nm = (a.name || '').toLowerCase();
+    if (ct.indexOf('image') >= 0 || nm === 'screenshot') return '🖼️';
+    if (ct.indexOf('video') >= 0 || nm === 'video') return '🎬';
+    if (ct.indexOf('zip') >= 0 || nm === 'trace') return '🔍';
+    if (ct.indexOf('text') >= 0 || nm.indexOf('error') >= 0) return '📄';
+    return '📎';
+  }
+
+  function activeTests() {
+    return DATA.tests.filter((t) => project === 'all' || t.project === project);
+  }
+  function counts(tests) {
+    const c = { passed: 0, failed: 0, skipped: 0, flaky: 0 };
+    tests.forEach((t) => { if (c[t.status] != null) c[t.status]++; });
+    c.total = tests.length;
+    return c;
+  }
+
+  /* ---------- project select ---------- */
+  function initProjects() {
+    const sel = $('#projectSelect');
+    const opts = ['all'].concat(DATA.projects);
+    sel.innerHTML = opts.map((p) => '<option value="' + esc(p) + '">' + (p === 'all' ? '🗂 All Projects' : esc(p)) + '</option>').join('');
+    sel.onchange = () => { project = sel.value; selectedId = null; renderAll(); };
+  }
+
+  /* ---------- donut ---------- */
+  function donut(c) {
+    const order = ['passed', 'failed', 'skipped', 'flaky'];
+    const total = c.total || 1;
+    const r = 70, cx = 100, cy = 100, C = 2 * Math.PI * r;
+    let offset = 0;
+    const arcs = order.map((k) => {
+      const frac = (c[k] || 0) / total;
+      const len = frac * C;
+      const seg = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + COLORS[k] +
+        '" stroke-width="34" stroke-dasharray="' + len + ' ' + (C - len) + '" stroke-dashoffset="' + (-offset) + '" />';
+      offset += len;
+      return (c[k] || 0) > 0 ? seg : '';
+    }).join('');
+    const svg = '<svg width="300" height="220" viewBox="0 0 200 200">' +
+      '<g transform="rotate(-90 100 100)">' + arcs + '</g>' +
+      '<circle cx="100" cy="100" r="48" fill="#fff" />' +
+      '<text x="100" y="96" text-anchor="middle" font-size="26" font-weight="700" fill="#1f2d3d">' + c.total + '</text>' +
+      '<text x="100" y="116" text-anchor="middle" font-size="11" fill="#6b7a8d">TESTS</text>' +
+      '</svg>';
+    const legend = '<div class="legend">' + order.map((k) =>
+      '<span><i class="dot" style="background:' + COLORS[k] + '"></i>' + k[0].toUpperCase() + k.slice(1) + '</span>').join('') + '</div>';
+    $('#donutWrap').innerHTML = svg + legend;
+  }
+
+  /* ---------- summary cards ---------- */
+  function statCards(c) {
+    const m = DATA.meta || {};
+    const card = (k, v, cls, extra) => '<div class="stat ' + (extra || '') + '"><div class="k">' + k +
+      (extra && extra.indexOf('clickable') >= 0 ? '<span>→</span>' : '') + '</div><div class="v ' + (cls || '') + '">' + v + '</div></div>';
+    $('#statCards').innerHTML =
+      card('Total Tests', c.total, '') +
+      card('Passed', c.passed, 'green') +
+      card('Failed', c.failed, 'red', 'clickable' + (statusFilter === 'failed' ? ' active' : '')) +
+      card('Skipped', c.skipped, 'orange') +
+      card('Flaky', c.flaky, 'blue') +
+      card('Start Time', fmtTime(m.startTime), '', 'small') +
+      card('End Time', fmtTime(m.endTime), '', 'small') +
+      card('Duration', fmtDur(m.duration), '', 'small');
+    const failCard = Array.from(document.querySelectorAll('#statCards .stat')).find((el) => /Failed/.test(el.textContent));
+    if (failCard) failCard.onclick = () => { statusFilter = 'failed'; switchTab('testcases'); };
+  }
+
+  /* ---------- tags ---------- */
+  function tagRows(tests) {
+    const map = {};
+    tests.forEach((t) => (t.tags || []).forEach((tag) => {
+      map[tag] = map[tag] || { passed: 0, failed: 0, skipped: 0, flaky: 0, total: 0 };
+      if (map[tag][t.status] != null) map[tag][t.status]++;
+      map[tag].total++;
+    }));
+    const keys = Object.keys(map).sort();
+    $('#tagRows').innerHTML = keys.length ? keys.map((k) => {
+      const r = map[k];
+      return '<tr><td>' + esc(k) + '</td><td class="t-pass">' + r.passed + '</td><td class="t-fail">' + r.failed +
+        '</td><td class="t-skip">' + r.skipped + '</td><td class="t-flaky">' + r.flaky + '</td><td class="t-total">' + r.total + '</td></tr>';
+    }).join('') : '<tr><td colspan="6" style="text-align:center;color:#6b7a8d">No tagged tests</td></tr>';
+  }
+
+  /* ---------- test cases ---------- */
+  function filteredTests() {
+    return activeTests().filter((t) => {
+      if (statusFilter !== 'all' && t.status !== statusFilter) return false;
+      if (search && t.title.toLowerCase().indexOf(search.toLowerCase()) < 0) return false;
+      return true;
+    });
+  }
+  function renderTestList() {
+    const list = filteredTests();
+    document.querySelectorAll('.filters button[data-f]').forEach((b) => b.classList.toggle('active', b.dataset.f === statusFilter));
+    if (!list.length) { $('#tcList').innerHTML = '<div class="empty">No matching tests.</div>'; return; }
+    $('#tcList').innerHTML = list.map((t) =>
+      '<div class="card tc-item' + (t.id === selectedId ? ' active' : '') + '" data-id="' + t.id + '">' +
+        '<div class="title">' + esc(t.title) + '</div>' +
+        '<div class="tc-meta">📄 ' + esc(t.file) + ':' + t.line + ' · ' + esc(t.project) + '</div>' +
+        '<div class="row"><span class="badge ' + t.status + '">' + t.status.toUpperCase() + '</span>' +
+        '<span class="clock">⏱ ' + fmtDur(t.duration) + '</span></div>' +
+      '</div>').join('');
+    document.querySelectorAll('#tcList .tc-item').forEach((el) => el.onclick = () => { selectedId = el.dataset.id; renderTestList(); renderDetail(); });
+  }
+  function renderDetail() {
+    const t = DATA.tests.find((x) => x.id === selectedId);
+    if (!t) { $('#tcDetail').innerHTML = '<div class="empty">Select a test to see details.</div>'; return; }
+    let html = '<button class="close" id="closeDetail">✕</button>' +
+      '<h2>' + esc(t.title) + '</h2>' +
+      '<div class="row"><span class="badge ' + t.status + '">' + t.status.toUpperCase() + '</span>' +
+      '<span class="file">📄 ' + esc(t.file) + ':' + t.line + '</span></div><hr/>';
+    if (t.error) {
+      const firstLine = esc(t.errorFirstLine || t.error.split('\n')[0]);
+      html += '<div class="err-box"><div class="etitle">❌ Error</div>' +
+        '<div class="emsg">' + firstLine + '</div>' +
+        '<pre class="code">' + esc(t.error) + '</pre></div>';
+    } else {
+      html += '<div class="err-box" style="background:#f1f9f2;border-color:#cde9d3"><div class="etitle" style="color:#43a047">✅ ' +
+        (t.status === 'skipped' ? 'Skipped' : 'No errors') + '</div></div>';
+    }
+    if (t.attachments && t.attachments.length) {
+      html += '<div class="attach"><div class="lbl">📎 Attachments</div>' +
+        t.attachments.map((a) => {
+          const icon = attachIcon(a);
+          return a.href
+            ? '<a class="pill" href="' + esc(a.href) + '" target="_blank" rel="noopener">' + icon + ' ' + esc(a.name) + '</a>'
+            : '<span class="pill disabled" title="file not available">' + icon + ' ' + esc(a.name) + '</span>';
+        }).join('') + '</div>';
+    }
+    $('#tcDetail').innerHTML = html;
+    $('#closeDetail').onclick = () => { selectedId = null; renderTestList(); renderDetail(); };
+  }
+
+  /* ---------- errors ---------- */
+  function renderErrors() {
+    const failed = activeTests().filter((t) => t.status === 'failed' && t.error);
+    const map = {};
+    failed.forEach((t) => {
+      const key = t.errorFirstLine || t.error.split('\n')[0];
+      (map[key] = map[key] || []).push(t);
+    });
+    const keys = Object.keys(map).sort((a, b) => map[b].length - map[a].length);
+    if (!keys.length) { $('#errorGroups').innerHTML = '<div class="card err-group" style="border-left-color:#43a047"><div class="head"><div class="msg" style="color:#43a047">No errors — all tests passed 🎉</div></div></div>'; return; }
+    $('#errorGroups').innerHTML = keys.map((k) => {
+      const tests = map[k];
+      return '<div class="card err-group"><div class="head"><div class="msg">' + esc(k) + '</div>' +
+        '<div class="count-badge">' + tests.length + ' test' + (tests.length > 1 ? 's' : '') + '</div></div>' +
+        '<div class="affected"><div class="lbl">Affected Tests:</div><ul>' +
+        tests.map((t) => '<li>📌 ' + esc(t.title) + ' <span style="color:#6b7a8d">(' + esc(t.project) + ')</span></li>').join('') +
+        '</ul></div></div>';
+    }).join('');
+  }
+
+  /* ---------- tabs ---------- */
+  function switchTab(name) {
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('section.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + name));
+    if (name === 'testcases') { renderTestList(); renderDetail(); }
+    if (name === 'errors') renderErrors();
+  }
+
+  function renderAll() {
+    const c = counts(activeTests());
+    donut(c); statCards(c); tagRows(activeTests());
+    renderTestList(); renderDetail(); renderErrors();
+  }
+
+  function init() {
+    initProjects();
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
+    document.querySelectorAll('.filters button[data-f]').forEach((b) => b.onclick = () => { statusFilter = b.dataset.f; selectedId = null; renderTestList(); renderDetail(); });
+    $('#search').oninput = (e) => { search = e.target.value; renderTestList(); };
+    renderAll();
+  }
+  init();
+})();
+</script>
+</body>
+</html>

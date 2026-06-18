@@ -1,0 +1,21 @@
+{
+  "name": "playwright-qa-automation-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright TypeScript automation framework for SauceDemo sample e-commerce flows.",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:smoke": "npx playwright test --grep @smoke",
+    "test:regression": "npx playwright test --grep @regression",
+    "test:headed": "npx playwright test --headed",
+    "test:report": "npx playwright show-report",
+    "test:debug": "npx playwright test --debug",
+    "report:dashboard": "node reporting/generate-dashboard.js",
+    "dashboard": "npx playwright test; node reporting/generate-dashboard.js",
+    "codegen": "npx playwright codegen https://www.saucedemo.com"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.3",
+    "@playwright/test": "^1.61.0"
+  }
+}

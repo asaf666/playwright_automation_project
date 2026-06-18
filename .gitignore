@@ -1,0 +1,16 @@
+node_modules/
+playwright-report/
+playwright-report.zip
+report.json
+playwright-dashboard.html
+test-results/
+blob-report/
+playwright/.cache/
+npm-debug.log*
+*.log
+.env
+.env.*
+.DS_Store
+coverage/
+.idea/
+.vscode/
